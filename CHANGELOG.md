@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.17.0](https://github.com/johnfoland/relay/compare/v0.16.0...v0.17.0) (2026-12-19)
+
+
+### Features
+
+* **band:** remove the /exit button ([#58](https://github.com/johnfoland/relay/issues/58)) ([b0c55cb](https://github.com/johnfoland/relay/commit/b0c55cb0303bb72d9f2ba94685f34daeff939510))
+
 ## [0.16.0](https://github.com/johnfoland/relay/compare/v0.15.0...v0.16.0) (2026-12-19)
 
 
