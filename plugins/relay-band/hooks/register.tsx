@@ -29,8 +29,10 @@ const releasable = atom({ plugin: 'relay-band', key: 'releasable' } as const, fa
 const wasReleasable = atom({ plugin: 'relay-band', key: 'wasReleasable' } as const, false as WasReleasable)
 const released = atom({ plugin: 'relay-band', key: 'released' } as const, false as Released)
 
-// Chip colors: the step in the theme's accent, /clear black on white.
+// Chip colors: the step in the theme's accent, relay:update in the theme's
+// green (as repokit's band draws its own update), /clear black on white.
 const GO = { color: 'inverseText', backgroundColor: 'claude' }
+const GREEN = { color: 'inverseText', backgroundColor: 'success' }
 const PLAIN = { color: '#000000', backgroundColor: '#ffffff' }
 
 // The section's setting that moves the status file, and where it is otherwise.
@@ -45,6 +47,15 @@ const RELEASE_PLEASE_CONFIG = 'release-please-config.json'
 
 // release-please's release pull request carries this label until it merges.
 const PENDING_RELEASE = ['gh', 'pr', 'list', '--state', 'open', '--label', 'autorelease: pending', '--json', 'number']
+
+// The highest entry in relay:update's MIGRATIONS.md. The band ships beside
+// relay, not inside it, so it cannot read that file: tools/check.py keeps this
+// in step with it.
+const RELAY_LEVEL = 12
+
+// The repository's stamp, and the level it records it was reviewed against.
+const STAMP = '.agents/relay.toml'
+const STAMP_LEVEL = /^level[ \t]*=[ \t]*(\d+)/m
 
 // A merge reaches release-please's pull request a minute or so later, so a
 // turn that left nothing releasable is checked again after these delays.
@@ -112,6 +123,32 @@ const sectionAfter = (text: string, heading: RegExp) => {
   const body = text.slice(match.index + match[0].length)
   const end = body.search(/^## /m)
   return end < 0 ? body : body.slice(0, end)
+}
+
+// Whether the repo has relay changes it has not reviewed, as relay:go §5
+// judges it: nothing is in flight, and there is no stamp or its level is
+// below the latest. relay:update changes docs and settings, so it waits for
+// the chunk in flight.
+const isOutdated = async ($: EngineInterface, repo: Repo) => {
+  let status: string | undefined
+  try {
+    status = await $.fs.read(repo.statusPath)
+  } catch {
+    status = undefined
+  }
+  const state = status === undefined ? undefined : sectionAfter(status, /^## In flight[ \t]*$/m)
+  const inFlight = /^- \*\*State:\*\*\s*(.*)$/m.exec(state ?? '')?.[1]?.trim()
+  if (inFlight !== undefined && inFlight !== 'none') {
+    return false
+  }
+  let stamp: string
+  try {
+    stamp = await $.fs.read(`${repo.root}/${STAMP}`)
+  } catch {
+    return true
+  }
+  const level = STAMP_LEVEL.exec(stamp)?.[1]
+  return level === undefined || Number(level) < RELAY_LEVEL
 }
 
 const plain = (text: string) => text.replace(/\*\*|`/g, '').replace(/\s+/g, ' ').trim()
@@ -284,6 +321,7 @@ export const register: Register = on => {
     // `relay:go release`, which checks nothing is in flight and follows the
     // Releases section (DEC-15).
     const offersRelease = (await read($, releasable)) && hint === undefined && typeof queued !== 'string'
+    const offersUpdate = await isOutdated($, found)
 
     const { Box, Button, Text } = $.ui.resolve(e)
     const run = (command: string, args = '') => () =>
@@ -348,11 +386,12 @@ export const register: Register = on => {
             ]
 
     // Nothing to offer: the band draws nothing.
-    if (step.length === 0 && !offersClear) {
+    if (step.length === 0 && !offersClear && !offersUpdate) {
       return next(e)
     }
 
-    // On the right: /clear after a handoff or a release, which starts the
+    // On the right: relay:update while the repo has relay changes it has not
+    // reviewed, and /clear after a handoff or a release, which starts the
     // next conversation whose band then offers relay:go.
     return (
       <Box justifyContent="space-between">
@@ -360,10 +399,16 @@ export const register: Register = on => {
           {step.length > 0 && <Text color="claude">⇄ </Text>}
           {step}
         </Box>
-        {offersClear && (
+        {(offersUpdate || offersClear) && (
           <Box flexShrink={0} columnGap={1}>
-            <Text>⌫</Text>
-            {chip('relay-clear', '/clear', ' /clear ', PLAIN, run('clear'), { variant: 'secondary', hotkey: 'c' })}
+            {offersUpdate &&
+              chip('relay-update', '/relay:update', ' ↑ relay:update ', GREEN, run('relay:update'), {
+                variant: 'secondary',
+                hotkey: 'u',
+              })}
+            {offersClear && <Text>⌫</Text>}
+            {offersClear &&
+              chip('relay-clear', '/clear', ' /clear ', PLAIN, run('clear'), { variant: 'secondary', hotkey: 'c' })}
           </Box>
         )}
       </Box>

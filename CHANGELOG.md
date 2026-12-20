@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.19.0](https://github.com/johnfoland/relay/compare/v0.18.0...v0.19.0) (2026-12-20)
+
+
+### Features
+
+* **band:** draw the relay:update button in the theme's green ([#63](https://github.com/johnfoland/relay/issues/63)) ([bffeb36](https://github.com/johnfoland/relay/commit/bffeb369b9a268cd0b050aadb49a0e8798918900))
+
+## [0.18.0](https://github.com/johnfoland/relay/compare/v0.17.0...v0.18.0) (2026-12-20)
+
+
+### Features
+
+* **band:** offer relay:update when the repo's relay level is behind ([#61](https://github.com/johnfoland/relay/issues/61)) ([c75e27f](https://github.com/johnfoland/relay/commit/c75e27fc63f35757ffd87fc15ea587a7c71cea0d))
+
+## [0.17.0](https://github.com/johnfoland/relay/compare/v0.16.0...v0.17.0) (2026-12-19)
+
+
+### Features
+
+* **band:** remove the /exit button ([#58](https://github.com/johnfoland/relay/issues/58)) ([b0c55cb](https://github.com/johnfoland/relay/commit/b0c55cb0303bb72d9f2ba94685f34daeff939510))
+
 ## [0.16.0](https://github.com/johnfoland/relay/compare/v0.15.0...v0.16.0) (2026-12-19)
 
 
