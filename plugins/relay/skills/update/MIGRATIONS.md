@@ -23,12 +23,13 @@ stamp cannot vouch for, so they are checked on every update.
 
 ## 13: The relay section does not assume a *Workflow* section exists
 
-- **Since:** relay 0.16.0
+- **Since:** relay 0.19.1
 - **Detect:** the `## Relay workflow` section's branch-and-PR paragraph begins
   "When AGENTS.md has a *Workflow* section" instead of assuming one is present.
-- **Apply:** replace that paragraph's opening sentence with the wording in
-  `templates/agents-section.md`, so the one-branch-per-change rule stands on
-  its own even in repositories without a *Workflow* section.
+- **Apply:** replace that paragraph's opening, up to the list of branches,
+  with the wording in `templates/agents-section.md`, so the
+  one-branch-per-change rule stands on its own even in repositories without a
+  *Workflow* section.
 
 ## 12: The gate comes from the *Commands* section, and CI from the workflows
 
